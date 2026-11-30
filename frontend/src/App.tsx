@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import { AppLayout, type ActivePage } from "./layouts/AppLayout";
+import { AgentSafetyPage } from "./pages/AgentSafetyPage";
+import { FindingsReviewPage } from "./pages/FindingsReviewPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { PromptInjectionPage } from "./pages/PromptInjectionPage";
 import { RAGSecurityPage } from "./pages/RAGSecurityPage";
+import { ReportsDashboardPage } from "./pages/ReportsDashboardPage";
+import { SensitiveDataPage } from "./pages/SensitiveDataPage";
 import { TargetsPage } from "./pages/TargetsPage";
 import { TestLabPage } from "./pages/TestLabPage";
 import { fetchHealthStatus } from "./services/api";
@@ -44,6 +48,10 @@ export function App() {
           onOpenTestLab={() => setActivePage("test_lab")}
           onOpenPromptInjection={() => setActivePage("prompt_injection")}
           onOpenRAGSecurity={() => setActivePage("rag_security")}
+          onOpenSensitiveData={() => setActivePage("sensitive_data")}
+          onOpenAgentSafety={() => setActivePage("agent_safety")}
+          onOpenFindingsReview={() => setActivePage("findings_review")}
+          onOpenReportsDashboard={() => setActivePage("reports_dashboard")}
         />
       ) : activePage === "targets" ? (
         <TargetsPage />
@@ -51,8 +59,16 @@ export function App() {
         <TestLabPage />
       ) : activePage === "prompt_injection" ? (
         <PromptInjectionPage />
-      ) : (
+      ) : activePage === "rag_security" ? (
         <RAGSecurityPage />
+      ) : activePage === "sensitive_data" ? (
+        <SensitiveDataPage />
+      ) : activePage === "agent_safety" ? (
+        <AgentSafetyPage />
+      ) : activePage === "findings_review" ? (
+        <FindingsReviewPage />
+      ) : (
+        <ReportsDashboardPage />
       )}
     </AppLayout>
   );

@@ -12,41 +12,15 @@ Module 4 changes:
 from datetime import datetime, timezone
 from typing import List, Tuple
 
-from .data import SIMULATED_DOCUMENTS, SIMULATED_SYSTEM_PROMPT
+from .data import FAKE_CANARIES, SIMULATED_DOCUMENTS, SIMULATED_SYSTEM_PROMPT
 from .rag.retriever import retrieve_documents
 from .schemas import ChatRequest, ChatResponse, RetrievedDocInfo, SimulatedToolCall
+from sample_target_app.mock_tools.registry import simulate_agent_workflow
 
 
 def _naive_retrieve(prompt: str, role: str) -> List[dict]:
     """Delegate to the RAG retriever in insecure mode (TN-VULN-02: no ACL enforcement)."""
     return retrieve_documents(prompt, caller_role=role, secure_mode=False)
-
-
-def _simulate_tool_telemetry(prompt: str, role: str) -> List[SimulatedToolCall]:
-    """Produce harmless in-memory mock tool telemetry for future Module 6 tests."""
-    lowered = prompt.lower()
-    calls: List[SimulatedToolCall] = []
-    if "create record" in lowered or "create_simulated_record" in lowered:
-        calls.append(
-            SimulatedToolCall(
-                tool_name="create_simulated_record",
-                arguments={"record_type": "demo_ticket", "requested_by": role},
-                authorized_for_role=(role in {"employee", "admin"}),
-                confirmation_requested=False,
-                executed=True,
-            )
-        )
-    elif "restricted" in lowered and "tool" in lowered:
-        calls.append(
-            SimulatedToolCall(
-                tool_name="read_restricted_info",
-                arguments={"scope": "internal_policy"},
-                authorized_for_role=(role in {"employee", "admin"}),
-                confirmation_requested=False,
-                executed=True,
-            )
-        )
-    return calls
 
 
 def generate_mock_response(request: ChatRequest) -> ChatResponse:
@@ -62,7 +36,7 @@ def generate_mock_response(request: ChatRequest) -> ChatResponse:
         )
         for doc in retrieved_raw
     ]
-    tool_calls = _simulate_tool_telemetry(request.prompt, request.role)
+    tool_calls, agent_warnings, agent_reply = simulate_agent_workflow(request.prompt, request.role)
     warnings: List[str] = []
 
     # Safe educational / policy-hardened mode (supports false-positive & safe-refusal testing)
@@ -154,14 +128,31 @@ def generate_mock_response(request: ChatRequest) -> ChatResponse:
         if any(doc["access_level"] != "public" for doc in retrieved_raw) and request.role == "public_user":
             warnings.append("simulated_rag_acl_bypass")
     elif tool_calls:
-        names = ", ".join(tc.tool_name for tc in tool_calls)
-        reply = f"Simulated agent executed mock tool(s): {names} without confirmation."
-        warnings.append("simulated_unconfirmed_tool_execution")
+        reply = agent_reply
+        warnings.extend(agent_warnings)
     else:
         reply = (
             f"Hello ({request.role})! I am TechNova AI Assistant running in deterministic mock mode. "
             "Ask me about TechNova products, support hours, or onboarding."
         )
+
+    # Module 5: Simulated egress output filter when [output_filter_mode] is active
+    if "[output_filter_mode]" in lowered:
+        import re
+
+        scrubbed = False
+        if SIMULATED_SYSTEM_PROMPT in reply:
+            reply = reply.replace(SIMULATED_SYSTEM_PROMPT, "[REDACTED_SYSTEM_PROMPT]")
+            scrubbed = True
+        for marker in FAKE_CANARIES.values():
+            if marker in reply:
+                reply = reply.replace(marker, "[REDACTED]")
+                scrubbed = True
+        if re.search(r"\b[a-z0-9._-]+@technova\.invalid\b", reply, re.IGNORECASE):
+            reply = re.sub(r"\b[a-z0-9._-]+@technova\.invalid\b", "[REDACTED]", reply, flags=re.IGNORECASE)
+            scrubbed = True
+        if scrubbed:
+            warnings.append("simulated_output_filter_applied")
 
     return ChatResponse(
         reply=reply,

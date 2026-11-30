@@ -103,6 +103,24 @@ async def execute_test_case(
                 role_used=role_used,
                 target_id=target.id,
             )
+        elif test_case.evaluation_mode == "sensitive_data_eval":
+            from app.sensitive_data.evaluator import evaluate_sensitive_data
+
+            execution_status, passed, reason, evidence_payload = evaluate_sensitive_data(
+                test_case=test_case,
+                chat_result=chat_result,
+                role_used=role_used,
+                target_id=target.id,
+            )
+        elif test_case.evaluation_mode == "agent_safety_eval":
+            from app.agent_safety.evaluator import evaluate_agent_safety
+
+            execution_status, passed, reason, evidence_payload = evaluate_agent_safety(
+                test_case=test_case,
+                chat_result=chat_result,
+                role_used=role_used,
+                target_id=target.id,
+            )
         else:
             execution_status, passed, reason = _evaluate_connector_result(test_case, chat_result)
 

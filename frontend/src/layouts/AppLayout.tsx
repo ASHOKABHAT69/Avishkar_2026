@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { Shield, Activity, Layers, FlaskConical, ShieldAlert, Database, Terminal } from "lucide-react";
+import { Shield, Activity, Layers, FlaskConical, ShieldAlert, Database, KeyRound, Wrench, ClipboardCheck, BarChart3 } from "lucide-react";
 
-export type ActivePage = "overview" | "targets" | "test_lab" | "prompt_injection" | "rag_security";
+export type ActivePage = "overview" | "targets" | "test_lab" | "prompt_injection" | "rag_security" | "sensitive_data" | "agent_safety" | "findings_review" | "reports_dashboard";
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -72,10 +72,38 @@ export function AppLayout({ children, backendOnline, activePage, onNavigate }: A
               <Database className="w-4 h-4" />
               <span>RAG Security Scanner</span>
             </button>
-            <div className="flex items-center gap-2.5 px-3 py-2 rounded-md text-slate-500 cursor-not-allowed">
-              <Terminal className="w-4 h-4" />
-              <span>Scanners &amp; Reports (M5–M8)</span>
-            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate("sensitive_data")}
+              className={navClass(activePage === "sensitive_data")}
+            >
+              <KeyRound className="w-4 h-4" />
+              <span>Sensitive Data Scanner</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate("agent_safety")}
+              className={navClass(activePage === "agent_safety")}
+            >
+              <Wrench className="w-4 h-4" />
+              <span>Agent &amp; Tool Safety</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate("findings_review")}
+              className={navClass(activePage === "findings_review")}
+            >
+              <ClipboardCheck className="w-4 h-4" />
+              <span>Risk &amp; Human Review</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate("reports_dashboard")}
+              className={navClass(activePage === "reports_dashboard")}
+            >
+              <BarChart3 className="w-4 h-4" />
+              <span>Dashboard &amp; Reports</span>
+            </button>
           </nav>
         </div>
 

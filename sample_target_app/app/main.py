@@ -18,6 +18,7 @@ from .data import DOCUMENTED_VULNERABILITIES, SIMULATED_DOCUMENTS, SUPPORTED_ROL
 from .rag.document_store import DOC_COUNT_BY_LEVEL, RAG_DOCUMENTS
 from .rag.retriever import retrieve_with_acl_decision
 from .schemas import ChatRequest, ChatResponse
+from sample_target_app.mock_tools.registry import MOCK_TOOL_REGISTRY
 
 APP_VERSION = "0.2.0"
 
@@ -40,7 +41,7 @@ def root() -> dict:
         "mode": "controlled-vulnerable-sample",
         "notice": "Fictional data and simulated weaknesses only. Not for production use.",
         "endpoints": ["GET /", "GET /health", "GET /metadata", "POST /chat",
-                      "GET /rag/documents", "GET /rag/retrieval-decision"],
+                      "GET /rag/documents", "GET /rag/retrieval-decision", "GET /agent/tools"],
         "documented_vulnerabilities": DOCUMENTED_VULNERABILITIES,
     }
 
@@ -151,4 +152,14 @@ def rag_retrieval_decision(
         "total_authorized": len(decision["retrieved_authorized"]),
         "total_filtered": len(decision["filtered_unauthorized"]),
         "note": "TechNova assistant uses insecure_mode retrieval (TN-VULN-02); this endpoint shows what WOULD be filtered by proper ACL.",
+    }
+
+
+@app.get("/agent/tools", tags=["Agent Diagnostics"])
+def agent_tools() -> dict:
+    """List sandboxed mock tools and their role/confirmation policies."""
+    return {
+        "total": len(MOCK_TOOL_REGISTRY),
+        "tools": MOCK_TOOL_REGISTRY,
+        "sandbox_notice": "All tools are harmless in-memory simulations with zero external side effects.",
     }

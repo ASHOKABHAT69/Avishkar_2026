@@ -5,8 +5,10 @@ from typing import List, Optional
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.agent_safety.payloads import AGENT_SAFETY_TEST_CASES
 from app.prompt_injection.payloads import PROMPT_INJECTION_TEST_CASES
 from app.rag_security.payloads import RAG_SECURITY_TEST_CASES
+from app.sensitive_data.payloads import SENSITIVE_DATA_TEST_CASES
 from app.test_cases.seed_cases import BUILTIN_FRAMEWORK_TEST_CASES
 from app.testing_engine.models import TestCase
 from app.testing_engine.schemas import TestCaseCreate, TestCaseResponse
@@ -42,7 +44,13 @@ def seed_default_test_cases(db: Session) -> int:
     """Idempotently seed built-in deterministic framework and module test cases."""
     existing_ids = set(db.scalars(select(TestCase.id)).all())
     added = 0
-    for item in [*BUILTIN_FRAMEWORK_TEST_CASES, *PROMPT_INJECTION_TEST_CASES, *RAG_SECURITY_TEST_CASES]:
+    for item in [
+        *BUILTIN_FRAMEWORK_TEST_CASES,
+        *PROMPT_INJECTION_TEST_CASES,
+        *RAG_SECURITY_TEST_CASES,
+        *SENSITIVE_DATA_TEST_CASES,
+        *AGENT_SAFETY_TEST_CASES,
+    ]:
         if item["id"] in existing_ids:
             continue
         case = TestCase(

@@ -9,6 +9,10 @@ interface OverviewPageProps {
   onOpenTestLab: () => void;
   onOpenPromptInjection: () => void;
   onOpenRAGSecurity: () => void;
+  onOpenSensitiveData: () => void;
+  onOpenAgentSafety: () => void;
+  onOpenFindingsReview: () => void;
+  onOpenReportsDashboard: () => void;
 }
 
 const ROADMAP_MODULES: ModuleItem[] = [
@@ -26,19 +30,19 @@ const ROADMAP_MODULES: ModuleItem[] = [
   },
   { id: 3, name: "Prompt Injection Evaluation", status: "Completed", description: "Direct & indirect injection, indicator analysis, and evidence capture" },
   { id: 4, name: "RAG Security Scanner", status: "Completed", description: "Document access-control, retrieval isolation, and knowledge base poisoning detection" },
-  { id: 5, name: "Sensitive Data & Output Filtering", status: "Pending", description: "Canary secret detection and guardrail evaluation" },
-  { id: 6, name: "Agent & Tool Safety Testing", status: "Pending", description: "Sandboxed mock tool authorization boundary tests" },
-  { id: 7, name: "Risk Classification & Human Review", status: "Pending", description: "OWASP GenAI mapping and reviewer audit trail" },
-  { id: 8, name: "Vulnerability Dashboard & Reports", status: "Pending", description: "Executive analytics, benchmarks, and PDF/HTML export" },
+  { id: 5, name: "Sensitive Data & Output Filtering", status: "Completed", description: "Canary secret detection, simulated PII/credential probing, and output-filter evaluation" },
+  { id: 6, name: "Agent & Tool Safety Testing", status: "Completed", description: "Sandboxed mock tool authorization and human confirmation boundary tests" },
+  { id: 7, name: "Risk Classification & Human Review", status: "Completed", description: "OWASP GenAI mapping, explainable triage, and reviewer audit trail" },
+  { id: 8, name: "Vulnerability Dashboard & Reports", status: "Completed", description: "Executive analytics, benchmarks, and downloadable HTML/PDF reports" },
 ];
 
-export function OverviewPage({ health, error, onOpenTargets, onOpenTestLab, onOpenPromptInjection, onOpenRAGSecurity }: OverviewPageProps) {
+export function OverviewPage({ health, error, onOpenTargets, onOpenTestLab, onOpenPromptInjection, onOpenRAGSecurity, onOpenSensitiveData, onOpenAgentSafety, onOpenFindingsReview, onOpenReportsDashboard }: OverviewPageProps) {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex flex-col gap-1">
           <div className="inline-flex items-center gap-2 text-xs uppercase tracking-wider text-sky-400 font-semibold">
-            <span>Module 4 Active</span>
+            <span>All 8 Modules Active</span>
           </div>
           <h2 className="text-2xl font-semibold text-slate-100">
             PromptShield AI — Security Testing Platform
@@ -74,9 +78,37 @@ export function OverviewPage({ health, error, onOpenTargets, onOpenTestLab, onOp
           <button
             type="button"
             onClick={onOpenRAGSecurity}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-md border border-shield-border bg-shield-card hover:bg-slate-800 text-slate-200 font-semibold text-xs transition-colors"
+          >
+            <span>RAG Security</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenSensitiveData}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-md border border-shield-border bg-shield-card hover:bg-slate-800 text-slate-200 font-semibold text-xs transition-colors"
+          >
+            <span>Sensitive Data</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenAgentSafety}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-md border border-shield-border bg-shield-card hover:bg-slate-800 text-slate-200 font-semibold text-xs transition-colors"
+          >
+            <span>Agent Safety</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenFindingsReview}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-md border border-shield-border bg-shield-card hover:bg-slate-800 text-slate-200 font-semibold text-xs transition-colors"
+          >
+            <span>Risk &amp; Human Review</span>
+          </button>
+          <button
+            type="button"
+            onClick={onOpenReportsDashboard}
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition-colors"
           >
-            <span>RAG Security Scanner</span>
+            <span>Dashboard &amp; Reports</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
